@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { API_URL } from '../../api.config';
+import { environment } from '../../../environments/environment';
+const API_URL = environment.apiUrl;
 import { RequestDevolucion } from '../../models/requests';
 import { PrestamoVencido, ResponseDevolucion, ResponseItemPorDevolver } from '../../models/responses';
 
