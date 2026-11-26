@@ -1,5 +1,3 @@
-// Interfaces con la misma forma que los records Response... del backend.
-
 /** GET /libros, GET /libro/titulo/{titulo}  →  ResponseLibro.java */
 export interface ResponseLibro {
   id: number;
