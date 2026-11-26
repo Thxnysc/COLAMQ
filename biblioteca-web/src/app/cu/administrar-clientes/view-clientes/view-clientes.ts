@@ -1,39 +1,57 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { CLIENTES_LISTA, Cliente } from '../../../datos/ficticios';
-import { MAX_PRESTAMOS } from '../../../datos/catalogos';
-import { ModalEditarCliente } from '../modal-editar-cliente/modal-editar-cliente';
+import { Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ResponseCliente } from '../../../models/responses';
+import { mensajeError } from '../../../shared/mensaje-error';
+import { ServiceClientes } from '../service-clientes';
+import { ModalRegistrarCliente } from '../modal-registrar-cliente/modal-registrar-cliente';
 
 @Component({
   selector: 'app-view-clientes',
-  imports: [RouterLink, ModalEditarCliente],
+  imports: [ModalRegistrarCliente],
   templateUrl: './view-clientes.html',
 })
-export class ViewClientes {
-  clientes: Cliente[] = CLIENTES_LISTA;
-  maxPrestamos = MAX_PRESTAMOS;
+export class ViewClientes implements OnInit {
+  private serviceClientes = inject(ServiceClientes);
 
-  mostrarModal = false;
-  clienteSeleccionado: Cliente | null = null;
+  clientes: ResponseCliente[] = [];
+  cargando = false;
+  error = '';
   mensaje = '';
 
-  editarCliente(cliente: Cliente) {
-    // Se envía una COPIA: si el usuario cancela, la tabla no cambia.
-    this.clienteSeleccionado = { ...cliente };
-    this.mostrarModal = true;
-    this.mensaje = '';
+  mostrarModal = false;
+
+  ngOnInit() {
+    this.cargarClientes();
   }
 
-  /** Recibe el cliente editado desde el modal y reemplaza el de la lista. */
-  guardarCliente(editado: Cliente) {
-    this.clientes = this.clientes.map((c) => (c.id === editado.id ? editado : c));
-    this.mensaje = `Se actualizaron los datos de ${editado.nombreCompleto}.`;
-    console.log('Cliente actualizado:', editado);
-    this.cerrarModal();
+  cargarClientes() {
+    this.cargando = true;
+    this.error = '';
+    this.serviceClientes.listarClientes().subscribe({
+      next: (data) => {
+        this.clientes = data;
+        this.cargando = false;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.error = mensajeError(err);
+        this.cargando = false;
+      },
+    });
+  }
+
+  abrirModal() {
+    this.mensaje = '';
+    this.mostrarModal = true;
+  }
+
+  /** El modal avisa que el backend guardó al cliente: se recarga la lista desde la BD. */
+  clienteRegistrado(cliente: ResponseCliente) {
+    this.mensaje = `Cliente ${cliente.nombreCompleto} registrado con el código ${cliente.id}.`;
+    this.mostrarModal = false;
+    this.cargarClientes();
   }
 
   cerrarModal() {
     this.mostrarModal = false;
-    this.clienteSeleccionado = null;
   }
 }

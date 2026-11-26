@@ -1,14 +1,18 @@
 <div class="modal" (click)="clicFondo($event)">
-  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="titulo-editar-cliente">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="titulo-registrar-cliente">
     <button type="button" class="modal-cerrar" aria-label="Cerrar" (click)="cerrar.emit()">×</button>
 
-    <h2 id="titulo-editar-cliente">Editar cliente</h2>
-    <p class="subtitulo">Código de cliente: {{ cliente().id }}</p>
+    <h2 id="titulo-registrar-cliente">Registrar cliente</h2>
+    <p class="subtitulo">Se guardará en la base de datos.</p>
+
+    @if (error) {
+      <div class="aviso-error" role="alert">{{ error }}</div>
+    }
 
     <form #miForm="ngForm" (ngSubmit)="onGuardar(miForm)" novalidate>
       <div class="campo">
         <label for="m-nombre">Nombre completo *</label>
-        <input type="text" id="m-nombre" name="nombreCompleto" [ngModel]="cliente().nombreCompleto"
+        <input type="text" id="m-nombre" name="nombreCompleto" ngModel
           required minlength="3" maxlength="150" #nombre="ngModel">
         <app-errores-campo [control]="nombre" [mensajes]="{
           required: 'El nombre es obligatorio',
@@ -19,7 +23,7 @@
       <div class="grid-2">
         <div class="campo">
           <label for="m-dni">DNI *</label>
-          <input type="text" id="m-dni" name="dni" [ngModel]="cliente().dni" required
+          <input type="text" id="m-dni" name="dni" ngModel required
             pattern="^[0-9]{8}$" maxlength="8" inputmode="numeric" #dni="ngModel">
           <app-errores-campo [control]="dni" [mensajes]="{
             required: 'El DNI es obligatorio',
@@ -29,9 +33,10 @@
 
         <div class="campo">
           <label for="m-tipo">Tipo de cliente *</label>
-          <select id="m-tipo" name="tipoCliente" [ngModel]="cliente().tipoCliente" required>
+          <select id="m-tipo" name="idTipoCliente" [ngModel]="null" required>
+            <option [ngValue]="null" disabled>Seleccione…</option>
             @for (t of tiposCliente; track t.id) {
-              <option [ngValue]="t.nombre">{{ t.nombre }}</option>
+              <option [ngValue]="t.id">{{ t.nombre }}</option>
             }
           </select>
         </div>
@@ -39,7 +44,7 @@
 
       <div class="campo">
         <label for="m-email">Correo *</label>
-        <input type="email" id="m-email" name="email" [ngModel]="cliente().email" required email
+        <input type="email" id="m-email" name="email" ngModel required email
           maxlength="150" #email="ngModel">
         <app-errores-campo [control]="email" [mensajes]="{
           required: 'El correo es obligatorio',
@@ -49,7 +54,9 @@
 
       <div class="acciones">
         <button type="button" class="btn btn-secundario" (click)="cerrar.emit()">Cancelar</button>
-        <button type="submit" class="btn btn-primario" [disabled]="miForm.invalid">Guardar cambios</button>
+        <button type="submit" class="btn btn-primario" [disabled]="miForm.invalid || guardando">
+          {{ guardando ? 'Guardando…' : 'Registrar' }}
+        </button>
       </div>
     </form>
   </div>

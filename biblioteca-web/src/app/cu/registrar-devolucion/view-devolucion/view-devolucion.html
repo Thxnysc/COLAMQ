@@ -1,0 +1,72 @@
+<section class="encabezado-vista">
+  <div>
+    <h1>Registrar devolución</h1>
+    <p>Busque un préstamo por número o elija uno de los vencidos.</p>
+  </div>
+</section>
+
+<form class="barra-busqueda" (ngSubmit)="buscarPrestamo()">
+  <label for="id-prestamo" class="sr-only">N.° de préstamo</label>
+  <input id="id-prestamo" type="number" name="idPrestamo" [(ngModel)]="idPrestamoBuscado" placeholder="N.° de préstamo (ej. 1002)" min="1">
+  <button type="submit" class="btn btn-primario" [disabled]="!idPrestamoBuscado">Buscar préstamo</button>
+</form>
+
+@if (error) {
+  <div class="aviso-error" role="alert">{{ error }}</div>
+}
+
+@if (resultado) {
+  <div class="exito" role="status">
+    Devolución N.° {{ resultado.idDevolucion }} registrada para el préstamo N.° {{ resultado.idPrestamo }}.
+    Ejemplares devueltos: {{ resultado.items.length }}.
+    Multa total: <strong>S/ {{ resultado.totalMulta | number: '1.2-2' }}</strong>
+  </div>
+}
+
+<h2>Préstamos vencidos</h2>
+<p class="subtitulo">Datos obtenidos del backend (<code>GET /consultas/prestamos/vencidos</code>).</p>
+
+@if (cargando) {
+  <p class="cargando">Cargando préstamos…</p>
+} @else {
+  <div class="tabla-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>N.°</th>
+          <th>Cliente</th>
+          <th>DNI</th>
+          <th>Fecha límite</th>
+          <th>Pendientes</th>
+          <th><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of vencidos; track p.idPrestamo) {
+          <tr>
+            <td>{{ p.idPrestamo }}</td>
+            <td><strong>{{ p.cliente }}</strong></td>
+            <td>{{ p.dni }}</td>
+            <td><span class="estado estado-alerta">{{ p.fechaLimite | date: 'dd/MM/yyyy' }}</span></td>
+            <td>{{ p.itemsPendientes }}</td>
+            <td class="acciones-celda">
+              <button type="button" class="btn btn-secundario btn-sm" (click)="abrirDevolucion(p.idPrestamo)">Devolver</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">No hay préstamos vencidos</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (mostrarModal) {
+  <app-modal-devolucion
+    [idPrestamo]="idPrestamoSeleccionado"
+    [items]="itemsPendientes"
+    (registrada)="devolucionRegistrada($event)"
+    (cerrar)="cerrarModal()" />
+}

@@ -8,8 +8,8 @@ import { RouterLink } from '@angular/router';
 })
 export class Inicio {
   formularios = [
-    { ruta: '/catalogo', titulo: 'Catálogo de libros', texto: 'Consulte la ficha de cada libro y el estado de sus ejemplares.' },
-    { ruta: '/clientes', titulo: 'Clientes', texto: 'Revise y edite los datos de estudiantes, docentes y externos.' },
-    { ruta: '/prestamos', titulo: 'Préstamos', texto: 'Registre devoluciones y calcule multas por retraso.' },
+    { ruta: '/catalogo', titulo: 'Catálogo de libros', texto: 'Busque libros y vea qué ejemplares están disponibles.' },
+    { ruta: '/clientes', titulo: 'Clientes', texto: 'Liste y registre estudiantes, docentes y externos.' },
+    { ruta: '/devoluciones', titulo: 'Devoluciones', texto: 'Registre devoluciones de préstamos y calcule la multa.' },
   ];
 }

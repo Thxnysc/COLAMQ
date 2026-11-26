@@ -27,6 +27,11 @@ public class ControllerLibro {
         return mapperLibro.toResponse(libro);
     }
 
+    @GetMapping("/libros")
+    public List<ResponseLibro> listarLibros() {
+        return serviceLibro.listarLibros().stream().map(l -> mapperLibro.toResponse(l)).toList();
+    }
+
     @GetMapping("/libro/{id}")
     public ResponseLibro consultarLibro(@PathVariable(name = "id") int id) {
         return mapperLibro.toResponse(serviceLibro.consultarLibro(id));

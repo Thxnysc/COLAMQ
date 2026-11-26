@@ -12,7 +12,7 @@ export class App {
     { ruta: '/inicio', texto: 'Inicio' },
     { ruta: '/catalogo', texto: 'Catálogo' },
     { ruta: '/clientes', texto: 'Clientes' },
-    { ruta: '/prestamos', texto: 'Préstamos' },
+    { ruta: '/devoluciones', texto: 'Devoluciones' },
   ];
 
   /** En móvil el menú empieza cerrado; el botón ☰ lo abre y cierra. */

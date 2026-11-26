@@ -26,3 +26,9 @@ export interface RequestPrestamo {
   idCliente: number;
   items: RequestPrestamoItem[];
 }
+
+/** POST /devolucion/nuevo  →  RequestDevolucion.java */
+export interface RequestDevolucion {
+  idPrestamo: number;
+  items: { idEjemplar: number; danado: boolean }[];
+}

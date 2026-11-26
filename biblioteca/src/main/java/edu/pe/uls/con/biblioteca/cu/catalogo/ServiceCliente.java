@@ -16,6 +16,10 @@ public class ServiceCliente {
         return repoCliente.findAll();
     }
 
+    public List<TipoCliente> listarTiposCliente() {
+        return repoTipoCliente.findAll();
+    }
+
     @Autowired
     RepositoryCliente repoCliente;
 

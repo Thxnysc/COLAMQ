@@ -60,6 +60,10 @@ public class ServiceLibro {
         return repoLibro.save(nuevo);
     }
 
+    public List<Libro> listarLibros() {
+        return repoLibro.findAll();
+    }
+
     public Libro consultarLibro(int id) {
         return repoLibro.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Libro no encontrado: " + id));

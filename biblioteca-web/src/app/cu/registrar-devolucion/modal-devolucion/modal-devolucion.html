@@ -1,40 +1,58 @@
 <div class="modal" (click)="clicFondo($event)">
-  <div class="modal-content" role="alertdialog" aria-modal="true" aria-labelledby="titulo-devolucion">
+  <div class="modal-content modal-ancho" role="dialog" aria-modal="true" aria-labelledby="titulo-devolucion">
     <button type="button" class="modal-cerrar" aria-label="Cerrar" (click)="cerrar.emit()">×</button>
 
-    <h2 id="titulo-devolucion">Registrar devolución</h2>
-    <p class="subtitulo">Préstamo N.° {{ prestamo().id }} · {{ prestamo().cliente }}</p>
+    <h2 id="titulo-devolucion">Devolución del préstamo N.° {{ idPrestamo() }}</h2>
+    <p class="subtitulo">Marque los ejemplares que entrega el cliente.</p>
 
-    <dl class="ficha">
-      <dt>Fecha de préstamo</dt>
-      <dd>{{ prestamo().fechaPrestamo | date: 'dd/MM/yyyy' }}</dd>
-      <dt>Fecha límite</dt>
-      <dd>{{ prestamo().fechaLimite | date: 'dd/MM/yyyy' }}</dd>
-      <dt>Ejemplares</dt>
-      <dd>
-        <ul class="lista-simple">
-          @for (ej of prestamo().ejemplares; track ej.codigo) {
-            <li>{{ ej.codigo }} — {{ ej.titulo }}</li>
-          }
-        </ul>
-      </dd>
-    </dl>
-
-    @if (diasRetraso() > 0) {
-      <div class="aviso-error">
-        Devolución con <strong>{{ diasRetraso() }} día(s) de retraso</strong>
-        (S/ {{ multaPorDia.toFixed(2) }} por día).
-        <div class="total-multa">Multa: S/ {{ multa().toFixed(2) }}</div>
-      </div>
-    } @else {
-      <p class="exito">Devolución dentro del plazo. No corresponde multa.</p>
+    @if (error) {
+      <div class="aviso-error" role="alert">{{ error }}</div>
     }
 
-    <p>¿Confirma que el cliente entregó todos los ejemplares?</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Devolver</th>
+            <th>Ejemplar</th>
+            <th>Fecha límite</th>
+            <th>Retraso</th>
+            <th>Multa</th>
+            <th>Dañado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas; track f.item.idEjemplar) {
+            <tr>
+              <td>
+                <input type="checkbox" [(ngModel)]="f.devolver" [name]="'dev-' + f.item.idEjemplar"
+                  [attr.aria-label]="'Devolver ' + f.item.codigoBarras">
+              </td>
+              <td><strong>{{ f.item.titulo }}</strong><br><small>{{ f.item.codigoBarras }}</small></td>
+              <td>{{ f.item.fechaLimite | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ f.item.diasRetraso }} día(s)</td>
+              <td>S/ {{ f.item.multaEstimada | number: '1.2-2' }}</td>
+              <td>
+                <input type="checkbox" [(ngModel)]="f.danado" [name]="'dan-' + f.item.idEjemplar"
+                  [disabled]="!f.devolver" [attr.aria-label]="'Dañado ' + f.item.codigoBarras">
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="resumen-devolucion">
+      Ejemplares a devolver: <strong>{{ cantidadSeleccionada() }}</strong> ·
+      Multa estimada: <span class="total-multa">S/ {{ multaTotal() | number: '1.2-2' }}</span>
+    </p>
 
     <div class="acciones">
       <button type="button" class="btn btn-secundario" (click)="cerrar.emit()">Cancelar</button>
-      <button type="button" class="btn btn-primario" (click)="confirmar.emit(multa())">Confirmar devolución</button>
+      <button type="button" class="btn btn-primario" (click)="confirmar()"
+        [disabled]="cantidadSeleccionada() === 0 || guardando">
+        {{ guardando ? 'Registrando…' : 'Confirmar devolución' }}
+      </button>
     </div>
   </div>
 </div>

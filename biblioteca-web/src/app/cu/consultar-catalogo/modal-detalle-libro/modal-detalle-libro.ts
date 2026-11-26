@@ -1,32 +1,43 @@
-import { Component, HostListener, input, output } from '@angular/core';
-import { Libro } from '../../../datos/ficticios';
+import { Component, HostListener, OnInit, inject, input, output } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { EjemplarDisponible, ResponseLibro } from '../../../models/responses';
+import { mensajeError } from '../../../shared/mensaje-error';
+import { ServiceCatalogo } from '../service-catalogo';
 
-/** Modal de solo lectura: muestra la ficha completa de un libro y el estado de sus ejemplares. */
+/** Modal con la ficha del libro; al abrirse pide al backend sus ejemplares disponibles. */
 @Component({
   selector: 'app-modal-detalle-libro',
   templateUrl: './modal-detalle-libro.html',
 })
-export class ModalDetalleLibro {
-  /** Libro que envía el padre (ViewCatalogo). */
-  libro = input.required<Libro>();
+export class ModalDetalleLibro implements OnInit {
+  private serviceCatalogo = inject(ServiceCatalogo);
 
-  /** Evento que avisa al padre que debe cerrar el modal. */
+  libro = input.required<ResponseLibro>();
   cerrar = output<void>();
 
-  /** Cerrar con la tecla Escape. */
+  ejemplares: EjemplarDisponible[] = [];
+  cargando = true;
+  error = '';
+
+  ngOnInit() {
+    this.serviceCatalogo.ejemplaresDisponibles(this.libro().id).subscribe({
+      next: (data) => {
+        this.ejemplares = data;
+        this.cargando = false;
+      },
+      error: (err: HttpErrorResponse) => {
+        this.error = mensajeError(err);
+        this.cargando = false;
+      },
+    });
+  }
+
   @HostListener('document:keydown.escape')
   alPresionarEscape() {
     this.cerrar.emit();
   }
 
-  /** Cerrar al hacer clic en el fondo oscuro (no dentro del cuadro). */
   clicFondo(evento: MouseEvent) {
     if (evento.target === evento.currentTarget) this.cerrar.emit();
-  }
-
-  claseEstado(estado: string): string {
-    if (estado === 'Disponible') return 'estado-ok';
-    if (estado === 'Prestado') return 'estado-alerta';
-    return 'estado-neutro';
   }
 }

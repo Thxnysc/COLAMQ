@@ -1,45 +1,57 @@
 <section class="encabezado-vista">
   <div>
     <h1>Catálogo de libros</h1>
-    <p>{{ libros.length }} títulos registrados. Pulse «Ver detalle» para ver la ficha completa.</p>
+    <p>Datos obtenidos del backend (<code>GET /libros</code>).</p>
   </div>
-  <a class="btn btn-primario" routerLink="/libro/nuevo">+ Registrar libro</a>
 </section>
 
-<div class="tabla-scroll">
-  <table>
-    <thead>
-      <tr>
-        <th>Título</th>
-        <th>Autor(es)</th>
-        <th>Año</th>
-        <th>Disponibles</th>
-        <th><span class="sr-only">Acciones</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (libro of libros; track libro.id) {
+<form class="barra-busqueda" (ngSubmit)="buscar()">
+  <label for="busqueda" class="sr-only">Buscar por título</label>
+  <input id="busqueda" type="search" name="textoBusqueda" [(ngModel)]="textoBusqueda" placeholder="Buscar por título…">
+  <button type="submit" class="btn btn-primario">Buscar</button>
+  @if (textoBusqueda) {
+    <button type="button" class="btn btn-secundario" (click)="limpiar()">Limpiar</button>
+  }
+</form>
+
+@if (error) {
+  <div class="aviso-error" role="alert">{{ error }}</div>
+}
+
+@if (cargando) {
+  <p class="cargando">Cargando libros…</p>
+} @else {
+  <div class="tabla-scroll">
+    <table>
+      <thead>
         <tr>
-          <td><strong>{{ libro.titulo }}</strong></td>
-          <td>{{ libro.autores.join(', ') }}</td>
-          <td>{{ libro.anioPublicacion }}</td>
-          <td>
-            <span class="estado" [class.estado-ok]="disponibles(libro) > 0" [class.estado-alerta]="disponibles(libro) === 0">
-              {{ disponibles(libro) }} de {{ libro.ejemplares.length }}
-            </span>
-          </td>
-          <td class="acciones-celda">
-            <button type="button" class="btn btn-secundario btn-sm" (click)="verDetalle(libro)">Ver detalle</button>
-          </td>
+          <th>Título</th>
+          <th>Autor(es)</th>
+          <th>Editorial</th>
+          <th>Año</th>
+          <th><span class="sr-only">Acciones</span></th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="5">No hay libros registrados</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</div>
+      </thead>
+      <tbody>
+        @for (libro of libros; track libro.id) {
+          <tr>
+            <td><strong>{{ libro.titulo }}</strong></td>
+            <td>{{ libro.autores.join(', ') }}</td>
+            <td>{{ libro.editorial }}</td>
+            <td>{{ libro.anioPublicacion }}</td>
+            <td class="acciones-celda">
+              <button type="button" class="btn btn-secundario btn-sm" (click)="verDetalle(libro)">Ver detalle</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No se encontraron libros</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
 
 @if (mostrarModal && libroSeleccionado) {
   <app-modal-detalle-libro [libro]="libroSeleccionado" (cerrar)="cerrarModal()" />

@@ -26,6 +26,13 @@ public class ControllerCliente {
                 .toList();
     }
     
+    @GetMapping("/tipos-cliente")
+    public List<ResponseTipoCliente> listarTiposCliente() {
+        return serviceCliente.listarTiposCliente().stream()
+                .map(t -> new ResponseTipoCliente(t.getId(), t.getNombre()))
+                .toList();
+    }
+
     @PostMapping("/cliente/nuevo")
     public ResponseCliente guardarCliente(@RequestBody RequestCliente nuevo) {
         Cliente cliente = mapperCliente.toCliente(nuevo);
