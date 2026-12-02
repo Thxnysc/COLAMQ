@@ -1,30 +1,22 @@
 {
-  "name": "Java 25 + Spring Boot + Angular 20",
+  "name": "Java 25 + Spring Boot + Angular 20 + Artemis",
   "image": "mcr.microsoft.com/devcontainers/java:25-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "22"
-    }
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
   },
-  "postCreateCommand": "npm install -g @angular/cli@20",
-  "forwardPorts": [8080, 4200],
+  "postCreateCommand": "npm install -g @angular/cli@20 && curl -fsSL https://archive.apache.org/dist/artemis/artemis/2.57.0/apache-artemis-2.57.0-bin.tar.gz -o /tmp/artemis.tar.gz && sudo mkdir -p /opt/artemis && sudo tar -xzf /tmp/artemis.tar.gz -C /opt/artemis --strip-components=1 && rm /tmp/artemis.tar.gz && /opt/artemis/bin/artemis  create ~/artemis-broker --user admin --password admin --require-login --http-host 0.0.0.0 --relax-jolokia && sed -i 's|\\*://0.0.0.0\\*|*://*.app.github.dev*|g' ~/artemis-broker/etc/jolokia-access.xml",
+  "postStartCommand": "~/artemis-broker/bin/artemis-service start",
+  "forwardPorts": [8080, 8081, 4200, 8161, 61616],
   "portsAttributes": {
-    "8080": {
-      "label": "Spring Boot API",
-      "onAutoForward": "notify",
-      "visibility": "public"
-    },
-    "4200": {
-      "label": "Angular App",
-      "onAutoForward": "notify",
-      "visibility": "public"
-    }
+    "8080": { "label": "Spring Boot API", "onAutoForward": "notify", "visibility": "public" },
+    "8081": { "label": "Cola MQ Prestamos API", "onAutoForward": "notify", "visibility": "public" },
+    "4200": { "label": "Angular App", "onAutoForward": "notify", "visibility": "public" },
+    "8161": { "label": "Artemis Web Console", "onAutoForward": "notify", "visibility": "private" },
+    "61616": { "label": "Artemis Broker (JMS)", "onAutoForward": "silent" }
   },
   "customizations": {
     "vscode": {
-      "settings": {
-        "java.import.gradle.java.home": "/opt/java/openjdk"
-      },
+      "settings": { "java.import.gradle.java.home": "/opt/java/openjdk" },
       "extensions": [
         "vscjava.vscode-java-pack",
         "vmware.vscode-spring-boot",

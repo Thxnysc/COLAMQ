@@ -1,0 +1,28 @@
+### 1) Enviar una solicitud de préstamo a la cola MQ
+POST http://localhost:8081/api/prestamos
+Content-Type: application/json
+
+{
+  "solicitante": "Anthony Cervantes",
+  "codigoLector": "LECT-001",
+  "fechaSolicitud": "2026-12-02",
+  "items": [
+    { "titulo": "Clean Code", "autor": "Robert C. Martin", "isbn": "9780132350884", "cantidad": 1 },
+    { "titulo": "Refactoring", "autor": "Martin Fowler", "isbn": "9780134757599", "cantidad": 2 },
+    { "titulo": "Domain-Driven Design", "autor": "Eric Evans", "isbn": "9780321125217", "cantidad": 1 }
+  ]
+}
+
+### 2) Ver las solicitudes que el consumidor recibió de la cola
+GET http://localhost:8081/api/prestamos/recibidos
+
+### 3) Solicitud inválida (sin ítems) -> 400 Bad Request
+POST http://localhost:8081/api/prestamos
+Content-Type: application/json
+
+{
+  "solicitante": "Sin libros",
+  "codigoLector": "LECT-002",
+  "fechaSolicitud": "2026-12-02",
+  "items": []
+}
